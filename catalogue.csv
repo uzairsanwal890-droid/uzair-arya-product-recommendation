@@ -1,0 +1,57 @@
+product_id,name,category,price
+P001,Paint,Paint,1700
+P002,Brush,Paint,820
+P003,Roller,Paint,2070
+P004,Masking Tape,Paint,290
+P005,Primer,Paint,420
+P006,Putty,Paint,2790
+P007,Thinner,Paint,530
+P008,Paint Tray,Paint,1920
+P009,Sandpaper,Paint,340
+P010,Putty Knife,Paint,2640
+P011,Enamel,Paint,1140
+P012,Varnish,Paint,240
+P013,PVC Pipe,Plumbing,490
+P014,Elbow Joint,Plumbing,2270
+P015,Solvent Cement,Plumbing,2190
+P016,Water Tap,Plumbing,400
+P017,Teflon Tape,Plumbing,1280
+P018,Valve,Plumbing,510
+P019,Tee Joint,Plumbing,2870
+P020,Shower,Plumbing,2220
+P021,Flex Hose,Plumbing,350
+P022,Sink Waste,Plumbing,2940
+P023,Pipe Clamp,Plumbing,680
+P024,Wire,Electrical,1190
+P025,Switch,Electrical,360
+P026,Socket,Electrical,2080
+P027,Insulation Tape,Electrical,300
+P028,LED Bulb,Electrical,1180
+P029,Holder,Electrical,280
+P030,Breaker,Electrical,2900
+P031,Extension Board,Electrical,730
+P032,Fan Regulator,Electrical,1530
+P033,Switch Board,Electrical,2190
+P034,Tester,Electrical,780
+P035,Plywood,Woodwork,2810
+P036,Screws,Woodwork,650
+P037,Wood Glue,Woodwork,2970
+P038,Nails,Woodwork,1620
+P039,Hinges,Woodwork,2910
+P040,Door Handle,Woodwork,970
+P041,Lock,Woodwork,570
+P042,Wood Saw,Woodwork,2970
+P043,Drawer Slide,Woodwork,1010
+P044,Chisel,Woodwork,1950
+P045,Measuring Tape,Woodwork,540
+P046,Cement,Masonry,2850
+P047,Trowel,Masonry,370
+P048,Bucket,Masonry,2930
+P049,Tile Adhesive,Masonry,350
+P050,Tile Grout,Masonry,1100
+P051,Spirit Level,Masonry,2590
+P052,Shovel,Masonry,2770
+P053,Wire Mesh,Masonry,2230
+P054,Gloves,Masonry,1650
+P055,Safety Goggles,Masonry,2430
+P056,Hammer,Masonry,2370
