@@ -1,6 +1,4 @@
-import base64
 import html
-from pathlib import Path
 
 import streamlit as st
 
@@ -25,7 +23,7 @@ from src.basket import basket_matrix
 from src.generator import BUNDLES, CATEGORY, catalogue, generate
 from src.recommenders import mine, recommend, recovery_rate, similarity
 
-# Urdu name and picture symbol, in the same order as CATEGORY
+# Urdu name, in the same order as CATEGORY
 INFO = dict(zip(CATEGORY, [x.split(":") for x in (
     "پینٹ:🎨,برش:🖌️,رولر:🖌️,ماسکنگ ٹیپ:🩹,پرائمر:🪣,پُٹی:🧴,تھنر:🧪,پینٹ ٹرے:🥘,ریگمال:📄,پُٹی چاقو:🔪,اینیمل پینٹ:🎨,وارنش:🍯,"
     "پی وی سی پائپ:🚰,ایلبو جوڑ:↪️,سالونٹ سیمنٹ:🧴,پانی کا نل:🚰,ٹیفلون ٹیپ:🧻,والو:🔧,ٹی جوڑ:🔩,شاور:🚿,لچکدار پائپ:➰,سنک ویسٹ:🕳️,پائپ کلیمپ:🗜️,"
@@ -33,34 +31,16 @@ INFO = dict(zip(CATEGORY, [x.split(":") for x in (
     "پلائی ووڈ:🪵,پیچ:🔩,لکڑی کی گوند:🧴,کیل:📌,قبضے:🚪,دروازے کا ہینڈل:🚪,تالا:🔒,لکڑی کی آری:🪚,دراز کی سلائیڈ:🗄️,چھینی:⛏️,ناپنے کا فیتہ:📏,"
     "سیمنٹ:🧱,کرنڈی:🥄,بالٹی:🪣,ٹائل چپکانے والا مصالحہ:🧱,ٹائل گراؤٹ:⬜,اسپرٹ لیول:📐,بیلچہ:⛏️,تار کی جالی:🕸️,دستانے:🧤,حفاظتی عینک:🥽,ہتھوڑا:🔨"
 ).split(",")]))
-IMAGES = Path(__file__).parent / "images"
-
-
-@st.cache_data
-def picture(name):
-    """Photo from images/<name>.jpg|png if present, otherwise a symbol tile."""
-    for ext, kind in (("jpg", "jpeg"), ("jpeg", "jpeg"), ("png", "png")):
-        f = IMAGES / f"{name.lower().replace(' ', '_')}.{ext}"
-        if f.exists():
-            return f"data:image/{kind};base64," + base64.b64encode(f.read_bytes()).decode()
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">'
-           '<rect width="96" height="96" rx="16" fill="#fff1e0"/>'
-           f'<text x="48" y="66" font-size="50" text-anchor="middle">{INFO[name][1]}</text></svg>')
-    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
-
-
 st.markdown("""<style>
-.stButton button{width:100%;border-radius:10px;min-height:3.4rem}
-.pic{display:block;width:84px;height:84px;object-fit:cover;border-radius:14px;margin:auto}
 .wrap{overflow-x:auto;border:1px solid #e5e7eb;border-radius:12px}
-.res{width:100%;min-width:900px;border-collapse:collapse;background:#fff;color:#1f2937}
+.res{width:100%;min-width:640px;border-collapse:collapse;background:#fff;color:#1f2937}
 .res th{background:#1f3a5f;color:#fff;padding:10px}
 .res td{padding:8px 10px;border-top:1px solid #e5e7eb;text-align:center;vertical-align:middle}
-.res img{width:52px;height:52px;object-fit:cover;border-radius:8px}
 .Strong,.Good,.Weak{padding:3px 12px;border-radius:20px;font-weight:700}
 .Strong{background:#d1fae5;color:#065f46}.Good{background:#fef3c7;color:#92400e}.Weak{background:#fee2e2;color:#991b1b}
-.why{direction:rtl;text-align:right;min-width:220px;line-height:2}
-@media(max-width:640px){[data-testid="stColumn"],[data-testid="column"]{min-width:calc(50% - 1rem)!important}}
+.res th:nth-child(2),.res td:nth-child(2){position:sticky;left:0;text-align:left}
+.res td:nth-child(2){background:#fff}.res th:nth-child(2){background:#1f3a5f}
+.res td,.res th{white-space:nowrap}
 </style>""", unsafe_allow_html=True)
 
 
@@ -87,11 +67,6 @@ def label(p):
     return f"{p} — {INFO[p][0]}"
 
 
-def toggle(p):
-    sel = st.session_state.sel
-    st.session_state.sel = [x for x in sel if x != p] if p in sel else sel + [p]
-
-
 def metrics(item, selected, sim):
     """Real values counted from the basket matrix."""
     base, source = None, "similarity"
@@ -115,27 +90,24 @@ def metrics(item, selected, sim):
 
 
 def why(r):
-    base = "، ".join(INFO[b][0] for b in r["base"])
-    name = INFO[r["item"]][0]
-    text = (f"جن خریداروں کی ٹوکری میں {base} تھا، ان میں سے {r['conf']:.0%} "
-            f"ٹوکریوں میں {name} بھی تھا۔ ")
-    text += (f"یہ عام اوسط سے {r['lift']:.1f} گنا ہے۔ " if r["lift"] > 1
-             else "یہ عام اوسط سے زیادہ نہیں، اس لیے تعلق کمزور ہے۔ ")
-    return text + ("یہ تجویز ایسوسی ایشن رول سے آئی ہے۔" if r["source"] == "rule"
-                   else "اس کے لیے کوئی رول نہیں ملا، یہ مماثلت (Similarity) کی بنیاد پر ہے۔")
+    base = ", ".join(r["base"])
+    urdu = "، ".join(INFO[b][0] for b in r["base"])
+    item = r["item"]
+    en = f"{r['conf']:.1%} of baskets with {base} also had {item}, {r['lift']:.2f} times the average."
+    ur = (f"{urdu} والی {r['conf']:.1%} ٹوکریوں میں {INFO[item][0]} بھی تھا، "
+          f"جو عام اوسط سے {r['lift']:.2f} گنا ہے۔")
+    return en, ur
 
 
 def table(rows):
-    head = ["Rank", "Product", "Similarity (%)", "Confidence (%)", "Support (%)",
-            "Lift", "Overall Score (%)", "Level", "Why Recommended"]
+    head = ["#", "Product", "Score", "Level", "Similarity", "Confidence", "Support", "Lift"]
     out = "<div class='wrap'><table class='res'><tr>" + "".join(f"<th>{h}</th>" for h in head) + "</tr>"
     for n, r in enumerate(rows, 1):
         p = r["item"]
-        out += (f"<tr><td><b>{n}</b></td><td><img src='{picture(p)}'><br><b>{html.escape(p)}</b><br>{INFO[p][0]}</td>"
-                f"<td>{r['sim']*100:.1f}</td><td>{r['conf']*100:.1f}</td><td>{r['sup']*100:.1f}</td>"
-                f"<td>{r['lift']:.2f}</td><td><b>{r['score']*100:.1f}</b></td>"
-                f"<td><span class='{r['level']}'>{r['level']}</span></td>"
-                f"<td><details><summary>کیوں؟</summary><div class='why'>{why(r)}</div></details></td></tr>")
+        out += (f"<tr><td>{n}</td><td><b>{html.escape(p)}</b><br>{INFO[p][0]}</td>"
+                f"<td><b>{r['score']:.1%}</b></td><td><span class='{r['level']}'>{r['level']}</span></td>"
+                f"<td>{r['sim']:.1%}</td><td>{r['conf']:.1%}</td><td>{r['sup']:.1%}</td>"
+                f"<td>{r['lift']:.2f}</td></tr>")
     return out + "</table></div>"
 
 
@@ -151,22 +123,7 @@ with tab1:
         "Search and select products", list(matrix.columns),
         key="sel", format_func=label
     )
-    groups = list(dict.fromkeys(CATEGORY.values()))
-    for group, tab in zip(groups, st.tabs(groups)):
-        with tab:
-            cols = st.columns(4)
-            names = [p for p in CATEGORY if CATEGORY[p] == group]
-            for i, p in enumerate(names):
-                with cols[i % 4]:
-                    on = p in selected
-                    st.markdown(f"<img class='pic' src='{picture(p)}'>", unsafe_allow_html=True)
-                    st.button(("✅ " if on else "") + label(p), key=f"b_{p}",
-                              type="primary" if on else "secondary",
-                              on_click=toggle, args=(p,))
-
-    left, right = st.columns(2)
-    go = left.button("Get Recommendations", type="primary")
-    right.button("Clear selection", on_click=lambda: st.session_state.update(sel=[]))
+    go = st.button("Get Recommendations", type="primary")
 
     if go:
         if selected:
@@ -176,11 +133,12 @@ with tab1:
                 rows = sorted((metrics(i, selected, sim) for i, _ in results),
                               key=lambda r: r["score"], reverse=True)
                 st.markdown(table(rows), unsafe_allow_html=True)
-                st.caption(
-                    "Overall Score = 20% Support + 40% Confidence + 40% Similarity. "
-                    "Strong: score 60%+ ; Good: 40% to below 60% ; Weak: below 40% "
-                    "(or Lift 1 or less).")
-                st.caption("یہ ایک مجموعی درجہ بندی کا اسکور ہے، خریداری کا حقیقی امکان نہیں۔")
+                st.subheader("Why recommended?")
+                for r in rows:
+                    en, ur = why(r)
+                    with st.expander(label(r["item"])):
+                        st.write(en)
+                        st.markdown(f"<p dir='rtl' style='line-height:2'>{ur}</p>", unsafe_allow_html=True)
             else:
                 st.info("No recommendations found.")
         else:
